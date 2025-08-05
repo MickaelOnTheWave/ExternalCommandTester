@@ -1,7 +1,9 @@
 #include <iostream>
 #include <string>
-#include <commandlinemanager.h>
-#include <tools.h>
+
+#include "commandlinemanager.h"
+#include "stringtools.h"
+#include "tools.h"
 
 using namespace std;
 
@@ -28,22 +30,23 @@ int main(int argc, char* argv[])
         return OTHER;
     }
 
-    string command = commandLine.GetParameterValue("command");
-    string outputFileName = commandLine.GetParameterValue("outputToFile");
+    const wstring wideCommand = StringTools::Utf8ToUnicode(commandLine.GetParameterValue("command"));
+    const string outputFileName = commandLine.GetParameterValue("outputToFile");
+    const wstring wideOutputFileName = StringTools::Utf8ToUnicode(outputFileName);
 
     if (outputFileName != "")
     {
-        int receivedReturnCode = Tools::RunExternalCommandToFile(command, outputFileName);
+        int receivedReturnCode = Tools::RunExternalCommandToFile(wideCommand, wideOutputFileName);
         cout << "Command executed. Return code : " << receivedReturnCode << endl;
         cout << "Output in file " << outputFileName << endl;
     }
     else
     {
-        string standardOutput("");
-        int receivedReturnCode = Tools::RunExternalCommandToBuffer(command, standardOutput);
+        wstring standardOutput(L"");
+        int receivedReturnCode = Tools::RunExternalCommandToBuffer(wideCommand, standardOutput);
         cout << "Command executed. Return code : " << receivedReturnCode << endl;
         cout << "Output to buffer. Buffer is :" << endl;
-        cout << standardOutput << endl;
+        wcout << standardOutput << endl;
     }
 
     return OK;
